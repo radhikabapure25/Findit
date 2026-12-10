@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { X } from 'lucide-react';
+import { AlertCircle, PackageCheck, X } from 'lucide-react';
 import {
   ITEM_CATEGORIES,
   type CreateReportInput,
@@ -17,7 +17,13 @@ interface ReportFormModalProps {
   onSubmit: (input: CreateReportInput) => Promise<void>;
 }
 
-const DEFAULT_DATE = '2026-12-10';
+function getTodayYmd(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 export function ReportFormModal({
   open,
@@ -29,7 +35,7 @@ export function ReportFormModal({
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ItemCategory>('Electronics');
   const [location, setLocation] = useState('');
-  const [dateReported, setDateReported] = useState(DEFAULT_DATE);
+  const [dateReported, setDateReported] = useState(getTodayYmd);
   const [contact, setContact] = useState('');
   const [description, setDescription] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -51,13 +57,24 @@ export function ReportFormModal({
       setTitle('');
       setCategory('Electronics');
       setLocation('');
-      setDateReported(DEFAULT_DATE);
+      setDateReported(getTodayYmd());
       setContact('');
       setDescription('');
     }
     setFieldErrors({});
     setSubmitError(null);
   }, [open, editingItem]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, submitting, onClose]);
 
   if (!open) return null;
 
@@ -97,26 +114,41 @@ export function ReportFormModal({
     }
   };
 
+  const inputBaseClass =
+    'w-full h-10 px-3.5 text-sm bg-white border border-slate-200/90 rounded-xl text-slate-900 placeholder:text-slate-400 shadow-2xs transition-colors duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none';
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="report-form-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !submitting) {
+          onClose();
+        }
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
     >
-      <div className="bg-white border border-slate-200 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-          <h2
-            id="report-form-title"
-            className="font-display text-xl font-bold text-slate-900"
-          >
-            {editingItem ? 'Edit Report' : 'Report Lost or Found Item'}
-          </h2>
+      <div className="animate-modal-enter bg-white border border-slate-200/90 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl shadow-slate-950/15">
+        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-100">
+          <div>
+            <h2
+              id="report-form-title"
+              className="font-display text-xl font-bold tracking-tight text-slate-950"
+            >
+              {editingItem ? 'Edit Report' : 'Report Lost or Found Item'}
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              {editingItem
+                ? 'Update the listing details below and save your changes.'
+                : 'Share clear details so owners and finders can connect quickly.'}
+            </p>
+          </div>
           <button
             type="button"
             aria-label="Close form"
             onClick={onClose}
-            className="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100"
+            className="p-2 -mr-1 -mt-1 text-slate-400 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -126,7 +158,7 @@ export function ReportFormModal({
           {submitError && (
             <div
               role="alert"
-              className="p-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg"
+              className="p-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl"
             >
               {submitError}
             </div>
@@ -139,25 +171,41 @@ export function ReportFormModal({
             <div className="grid grid-cols-2 gap-3">
               {(['lost', 'found'] as const).map((option) => {
                 const selected = type === option;
+                const isLostOption = option === 'lost';
+                const Icon = isLostOption ? AlertCircle : PackageCheck;
+                const activeClasses = isLostOption
+                  ? 'border-red-500/80 bg-red-50/70 text-red-900'
+                  : 'border-emerald-600/80 bg-emerald-50/70 text-emerald-900';
+
                 return (
                   <button
                     key={option}
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setType(option)}
-                    className={`px-4 py-2.5 text-sm font-medium rounded-lg border transition-colors ${
+                    className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border transition-all duration-150 ${
                       selected
-                        ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        ? activeClasses
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50/70'
                     }`}
                   >
-                    {option === 'lost' ? 'Lost Item' : 'Found Item'}
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        selected
+                          ? isLostOption
+                            ? 'text-red-600'
+                            : 'text-emerald-600'
+                          : 'text-slate-400'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{isLostOption ? 'Lost Item' : 'Found Item'}</span>
                   </button>
                 );
               })}
             </div>
             {fieldErrors.type && (
-              <p className="mt-1 text-xs text-red-700">{fieldErrors.type}</p>
+              <p className="mt-1.5 text-xs text-red-700">{fieldErrors.type}</p>
             )}
           </fieldset>
 
@@ -175,10 +223,10 @@ export function ReportFormModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Black Casio Calculator or Student ID Card"
-              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
+              className={inputBaseClass}
             />
             {fieldErrors.title && (
-              <p className="mt-1 text-xs text-red-700">{fieldErrors.title}</p>
+              <p className="mt-1.5 text-xs text-red-700">{fieldErrors.title}</p>
             )}
           </div>
 
@@ -194,7 +242,7 @@ export function ReportFormModal({
                 id="item-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ItemCategory)}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:border-indigo-600 focus:outline-none"
+                className={inputBaseClass}
               >
                 {ITEM_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -203,7 +251,9 @@ export function ReportFormModal({
                 ))}
               </select>
               {fieldErrors.category && (
-                <p className="mt-1 text-xs text-red-700">{fieldErrors.category}</p>
+                <p className="mt-1.5 text-xs text-red-700">
+                  {fieldErrors.category}
+                </p>
               )}
             </div>
 
@@ -219,10 +269,10 @@ export function ReportFormModal({
                 type="date"
                 value={dateReported}
                 onChange={(e) => setDateReported(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 tabular-nums focus:border-indigo-600 focus:outline-none"
+                className={`${inputBaseClass} tabular-nums`}
               />
               {fieldErrors.dateReported && (
-                <p className="mt-1 text-xs text-red-700">
+                <p className="mt-1.5 text-xs text-red-700">
                   {fieldErrors.dateReported}
                 </p>
               )}
@@ -243,10 +293,12 @@ export function ReportFormModal({
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g., Central Library 2nd Floor or Room 204"
-              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
+              className={inputBaseClass}
             />
             {fieldErrors.location && (
-              <p className="mt-1 text-xs text-red-700">{fieldErrors.location}</p>
+              <p className="mt-1.5 text-xs text-red-700">
+                {fieldErrors.location}
+              </p>
             )}
           </div>
 
@@ -264,21 +316,28 @@ export function ReportFormModal({
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="Phone number or email address"
-              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
+              className={inputBaseClass}
             />
             {fieldErrors.contact && (
-              <p className="mt-1 text-xs text-red-700">{fieldErrors.contact}</p>
+              <p className="mt-1.5 text-xs text-red-700">
+                {fieldErrors.contact}
+              </p>
             )}
           </div>
 
           <div>
-            <label
-              htmlFor="item-description"
-              className="block text-sm font-medium text-slate-800 mb-1.5"
-            >
-              Description{' '}
-              <span className="font-normal text-slate-500">(optional)</span>
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="item-description"
+                className="block text-sm font-medium text-slate-800"
+              >
+                Description{' '}
+                <span className="font-normal text-slate-500">(optional)</span>
+              </label>
+              <span className="text-xs text-slate-400 tabular-nums">
+                {description.length}/300
+              </span>
+            </div>
             <textarea
               id="item-description"
               rows={3}
@@ -286,25 +345,27 @@ export function ReportFormModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Colour, brand, or identifying details"
-              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
+              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200/90 rounded-xl text-slate-900 placeholder:text-slate-400 shadow-2xs transition-colors duration-150 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none"
             />
             {fieldErrors.description && (
-              <p className="mt-1 text-xs text-red-700">{fieldErrors.description}</p>
+              <p className="mt-1.5 text-xs text-red-700">
+                {fieldErrors.description}
+              </p>
             )}
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 rounded-lg transition-colors"
+              className="px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 rounded-xl shadow-xs shadow-indigo-600/20 transition-all duration-150"
             >
               {submitting
                 ? 'Saving...'

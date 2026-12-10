@@ -102,6 +102,15 @@ export class SupabaseTableMissingError extends Error {
   }
 }
 
+export class SupabasePermissionError extends Error {
+  constructor() {
+    super(
+      'Unable to modify this report due to Supabase access permissions. Use your service_role key or run the updated policies in supabase/schema.sql.',
+    );
+    this.name = 'SupabasePermissionError';
+  }
+}
+
 export function isMissingTablePostgrestError(
   status: number,
   responseBody: string,
@@ -228,7 +237,11 @@ export class SupabaseItemsClient {
         body: JSON.stringify(buildSupabaseUpdatePayload(patch)),
       },
     );
-    return rows[0] ? mapRowToItemReport(rows[0]) : null;
+    if (rows[0]) return mapRowToItemReport(rows[0]);
+    if (await this.getItemById(id)) {
+      throw new SupabasePermissionError();
+    }
+    return null;
   }
 
   async markItemReturned(id: string): Promise<ItemReport | null> {
@@ -246,7 +259,11 @@ export class SupabaseItemsClient {
         }),
       },
     );
-    return rows[0] ? mapRowToItemReport(rows[0]) : null;
+    if (rows[0]) return mapRowToItemReport(rows[0]);
+    if (await this.getItemById(id)) {
+      throw new SupabasePermissionError();
+    }
+    return null;
   }
 
   async deleteItem(id: string): Promise<ItemReport | null> {
@@ -258,6 +275,10 @@ export class SupabaseItemsClient {
         headers: { Prefer: 'return=representation' },
       },
     );
-    return rows[0] ? mapRowToItemReport(rows[0]) : null;
+    if (rows[0]) return mapRowToItemReport(rows[0]);
+    if (await this.getItemById(id)) {
+      throw new SupabasePermissionError();
+    }
+    return null;
   }
 }

@@ -22,15 +22,41 @@ export function Header({
   onOpenNewReport,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
+    <header className="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single text element wordmark */}
+        {/* Zone 1: Single-line brand mark + wordmark */}
         <button
           type="button"
           onClick={() => onSelectTab('all')}
-          className="font-display text-2xl font-bold tracking-tight text-indigo-600 hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 font-display text-[1.35rem] font-bold tracking-tight text-slate-950 hover:text-indigo-600 transition-colors duration-150 whitespace-nowrap shrink-0"
         >
-          FindIt
+          <span
+            aria-hidden="true"
+            className="w-7 h-7 rounded-lg bg-indigo-600 text-white inline-flex items-center justify-center shadow-xs shadow-indigo-600/25"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              className="w-4 h-4"
+              aria-hidden="true"
+            >
+              <circle
+                cx="9"
+                cy="9"
+                r="5.25"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <path
+                d="M13 13L16.5 16.5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <circle cx="9" cy="9" r="1.5" fill="currentColor" />
+            </svg>
+          </span>
+          <span>FindIt</span>
         </button>
 
         {/* Zone 2: 4 concise single-line filter nav links */}
@@ -46,10 +72,10 @@ export function Header({
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectTab(tab.id)}
-                className={`py-5 text-sm border-b-2 whitespace-nowrap shrink-0 ${
+                className={`py-5 text-sm border-b-2 transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'border-indigo-600 text-slate-900 font-semibold'
-                    : 'border-transparent text-slate-600 font-medium hover:text-slate-900 hover:border-slate-300'
+                    ? 'border-indigo-600 text-slate-950 font-semibold'
+                    : 'border-transparent text-slate-600 font-medium hover:text-slate-950 hover:border-slate-300'
                 }`}
               >
                 {tab.label}
@@ -63,7 +89,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenNewReport}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] rounded-xl shadow-xs shadow-indigo-600/20 transition-all duration-150 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Report Item</span>
@@ -85,9 +111,9 @@ export function Header({
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectTab(tab.id)}
-                className={`py-2.5 text-sm border-b-2 whitespace-nowrap shrink-0 ${
+                className={`py-2.5 text-sm border-b-2 transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'border-indigo-600 text-slate-900 font-semibold'
+                    ? 'border-indigo-600 text-slate-950 font-semibold'
                     : 'border-transparent text-slate-600 font-medium'
                 }`}
               >

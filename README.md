@@ -298,6 +298,19 @@ Covers report validation rules, search/filter/metric calculations, SSRF URL bloc
 
 ## Deployment
 
+### Option 1: GitHub Pages (Static Frontend — One-Click Workflow)
+
+FindIt includes a ready-to-use GitHub Actions workflow at `.github/workflows/deploy-pages.yml` and relative asset paths (`base: './'`) so it deploys cleanly to `https://<username>.github.io/<repo-name>/`:
+
+1. Push the repository to the `main` branch on **GitHub**.
+2. In your GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. The workflow automatically runs `npm run build` and deploys `dist/` (including `.nojekyll` and `404.html`).
+4. **Data mode on GitHub Pages**:
+   - **Standalone (default)**: With no extra setup, FindIt automatically stores reports in browser `localStorage` so creating, editing, searching, returning, and deleting items work out of the box.
+   - **Connected to Supabase via Express API (optional)**: Deploy the Express server (e.g., Render or Railway) and add a GitHub Actions Repository Variable named `VITE_API_BASE_URL` pointing to your backend URL.
+
+### Option 2: Full-Stack Node.js + Supabase Hosting
+
 1. Push the repository to **GitHub** (`.env*` and `.data/` are excluded via `.gitignore`).
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase project's SQL Editor.
 3. Deploy the Node.js app (Render, Cloud Run, Railway, or similar) with:

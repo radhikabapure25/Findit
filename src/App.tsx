@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import type {
   CreateReportInput,
   ItemReport,
@@ -55,7 +55,7 @@ export default function App() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to connect to the server. Please try again.',
+          : 'Unable to load reports right now. Please try again.',
       );
     } finally {
       setLoading(false);
@@ -113,8 +113,20 @@ export default function App() {
     }
   };
 
+  const handleCopyContact = useCallback(
+    (contact: string) => {
+      if (navigator.clipboard?.writeText) {
+        void navigator.clipboard.writeText(contact).catch(() => {
+          // Clipboard write may be restricted in non-HTTPS contexts
+        });
+      }
+      showToast('Contact details copied.');
+    },
+    [showToast],
+  );
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -134,10 +146,11 @@ export default function App() {
           onMarkReturned={handleMarkReturned}
           onDelete={handleDelete}
           onOpenNewReport={handleOpenNewReport}
+          onCopyContact={handleCopyContact}
         />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white mt-12">
+      <footer className="border-t border-slate-200/80 bg-white mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span>FindIt — Lost &amp; Found Management System</span>
           <div className="flex items-center gap-5">
@@ -187,14 +200,20 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center justify-between gap-3"
+          className="animate-toast-enter fixed bottom-5 right-5 z-50 max-w-sm bg-slate-950 text-white text-sm px-4 py-3 rounded-xl shadow-lg shadow-slate-950/20 flex items-center justify-between gap-3"
         >
-          <span>{toast}</span>
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2
+              className="w-4 h-4 text-emerald-400 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{toast}</span>
+          </span>
           <button
             type="button"
             aria-label="Dismiss notification"
             onClick={() => setToast(null)}
-            className="text-slate-400 hover:text-white p-0.5 shrink-0"
+            className="text-slate-400 hover:text-white p-0.5 shrink-0 transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

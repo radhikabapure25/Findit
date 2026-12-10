@@ -10,6 +10,7 @@ import {
   validateReportInput,
 } from './src/utils/reports';
 import { findItStore } from './src/server/store';
+import { SupabasePermissionError } from './src/server/supabase-store';
 import { validateWebhookUrl } from './src/server/webhooks';
 
 const PORT = 3000;
@@ -103,6 +104,10 @@ async function startServer() {
 
       res.json({ item });
     } catch (error) {
+      if (error instanceof SupabasePermissionError) {
+        res.status(403).json({ error: error.message });
+        return;
+      }
       console.error('PUT /api/items/:id failed:', error);
       res.status(500).json({ error: 'Unable to update report right now.' });
     }
@@ -118,6 +123,10 @@ async function startServer() {
       }
       res.json({ item });
     } catch (error) {
+      if (error instanceof SupabasePermissionError) {
+        res.status(403).json({ error: error.message });
+        return;
+      }
       console.error('PATCH /api/items/:id/return failed:', error);
       res.status(500).json({ error: 'Unable to update status right now.' });
     }
@@ -133,6 +142,10 @@ async function startServer() {
       }
       res.json({ deletedId: deleted.id });
     } catch (error) {
+      if (error instanceof SupabasePermissionError) {
+        res.status(403).json({ error: error.message });
+        return;
+      }
       console.error('DELETE /api/items/:id failed:', error);
       res.status(500).json({ error: 'Unable to delete report right now.' });
     }

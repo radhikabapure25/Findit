@@ -38,5 +38,20 @@ create policy "Public can report open items"
   to anon, authenticated
   with check (status = 'open' and returned_at is null);
 
--- Server-side Express backend using SUPABASE_SERVICE_ROLE_KEY handles validated
--- updates, return transitions, and deletions safely.
+-- Public update policy for editing reports and marking items as returned
+drop policy if exists "Public can update items" on public.items;
+create policy "Public can update items"
+  on public.items
+  for update
+  to anon, authenticated
+  using (true)
+  with check (status in ('open', 'returned'));
+
+-- Public delete policy for removing reports
+drop policy if exists "Public can delete items" on public.items;
+create policy "Public can delete items"
+  on public.items
+  for delete
+  to anon, authenticated
+  using (true);
+
