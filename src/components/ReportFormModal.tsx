@@ -110,7 +110,7 @@ export function ReportFormModal({
             id="report-form-title"
             className="font-display text-xl font-bold text-slate-900"
           >
-            {editingItem ? 'Edit report' : 'Report an item'}
+            {editingItem ? 'Edit Report' : 'Report Lost or Found Item'}
           </h2>
           <button
             type="button"
@@ -134,7 +134,7 @@ export function ReportFormModal({
 
           <fieldset>
             <legend className="text-sm font-medium text-slate-800 mb-2">
-              Report type
+              Report Type
             </legend>
             <div className="grid grid-cols-2 gap-3">
               {(['lost', 'found'] as const).map((option) => {
@@ -166,7 +166,7 @@ export function ReportFormModal({
               htmlFor="item-title"
               className="block text-sm font-medium text-slate-800 mb-1.5"
             >
-              Item name
+              Item Name
             </label>
             <input
               id="item-title"
@@ -174,7 +174,7 @@ export function ReportFormModal({
               maxLength={60}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Black Casio Scientific Calculator"
+              placeholder="e.g., Black Casio Calculator or Student ID Card"
               className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
             />
             {fieldErrors.title && (
@@ -212,7 +212,7 @@ export function ReportFormModal({
                 htmlFor="item-date"
                 className="block text-sm font-medium text-slate-800 mb-1.5"
               >
-                Date {type === 'lost' ? 'lost' : 'found'}
+                {type === 'lost' ? 'Date Lost' : 'Date Found'}
               </label>
               <input
                 id="item-date"
@@ -242,7 +242,7 @@ export function ReportFormModal({
               maxLength={80}
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g., Library 2nd Floor or Room 204"
+              placeholder="e.g., Central Library 2nd Floor or Room 204"
               className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
             />
             {fieldErrors.location && (
@@ -255,7 +255,7 @@ export function ReportFormModal({
               htmlFor="item-contact"
               className="block text-sm font-medium text-slate-800 mb-1.5"
             >
-              Contact details
+              Contact Details
             </label>
             <input
               id="item-contact"
@@ -285,7 +285,7 @@ export function ReportFormModal({
               maxLength={300}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Colour, brand, or identifying marks"
+              placeholder="Colour, brand, or identifying details"
               className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
             />
             {fieldErrors.description && (

@@ -84,12 +84,12 @@ export default function App() {
     if (editingItem) {
       await updateItem(editingItem.id, input);
       await loadItems();
-      showToast('Report updated.');
+      showToast('Item report updated.');
     } else {
       await createItem(input);
       await loadItems();
       setActiveTab('all');
-      showToast('Report submitted.');
+      showToast('Item report published.');
     }
   };
 
@@ -97,7 +97,7 @@ export default function App() {
     try {
       await markItemReturned(id);
       await loadItems();
-      showToast('Item marked as returned.');
+      showToast('Marked as returned.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to update status.');
     }
@@ -107,7 +107,7 @@ export default function App() {
     try {
       await deleteItem(id);
       await loadItems();
-      showToast('Report deleted.');
+      showToast('Item report removed.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to delete report.');
     }

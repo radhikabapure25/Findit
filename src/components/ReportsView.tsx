@@ -99,11 +99,11 @@ export function ReportsView({
       {/* Page Title */}
       <section className="max-w-2xl">
         <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance">
-          Lost &amp; Found
+          Lost &amp; Found Board
         </h1>
         <p className="mt-2 text-base text-slate-600 leading-relaxed">
-          Search reported items, post something you lost or found, and mark items as
-          returned once they reach their owner.
+          Report lost or found belongings, search active listings, and mark items as
+          returned once claimed by their owner.
         </p>
       </section>
 
@@ -113,7 +113,7 @@ export function ReportsView({
         className="bg-slate-200 border border-slate-200 rounded-xl overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px"
       >
         <div className="bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Total reports</p>
+          <p className="text-xs font-medium text-slate-500">Total Reports</p>
           <p
             data-testid="metric-total"
             className="mt-1.5 font-display text-2xl font-bold text-slate-900 tabular-nums"
@@ -122,7 +122,7 @@ export function ReportsView({
           </p>
         </div>
         <div className="bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Lost items</p>
+          <p className="text-xs font-medium text-slate-500">Lost Items</p>
           <p
             data-testid="metric-lost"
             className="mt-1.5 font-display text-2xl font-bold text-red-700 tabular-nums"
@@ -131,7 +131,7 @@ export function ReportsView({
           </p>
         </div>
         <div className="bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Found items</p>
+          <p className="text-xs font-medium text-slate-500">Found Items</p>
           <p
             data-testid="metric-found"
             className="mt-1.5 font-display text-2xl font-bold text-emerald-700 tabular-nums"
@@ -140,7 +140,7 @@ export function ReportsView({
           </p>
         </div>
         <div className="bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Returned items</p>
+          <p className="text-xs font-medium text-slate-500">Returned Items</p>
           <p
             data-testid="metric-returned"
             className="mt-1.5 font-display text-2xl font-bold text-slate-600 tabular-nums"
@@ -192,7 +192,7 @@ export function ReportsView({
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search item name, location, or description..."
+                placeholder="Search by item name, location, or category..."
                 className="w-full pl-9 pr-9 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
               />
               {search && (
