@@ -5,6 +5,10 @@ import type {
   UpdateReportInput,
 } from '../types/findit';
 import { LocalItemsStore, LocalStoreError } from './local-store';
+import {
+  BrowserSupabaseClient,
+  BrowserSupabaseError,
+} from './supabase-client';
 
 export class ApiError extends Error {
   status: number;
@@ -22,27 +26,17 @@ export class ApiError extends Error {
   }
 }
 
-const configuredBase = (
-  (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-    ?.VITE_API_BASE_URL ?? ''
-)
-  .trim()
-  .replace(/\/+$/, '');
-
+const directSupabase = BrowserSupabaseClient.fromEnv();
 const localStore = new LocalItemsStore();
 
 function isStaticGitHubPagesHost(): boolean {
-  if (configuredBase) return false;
+  if (directSupabase) return false;
   if (typeof window === 'undefined') return false;
   const host = window.location.hostname.toLowerCase();
   return host.endsWith('.github.io') || host === 'github.io';
 }
 
 let useBrowserStore = isStaticGitHubPagesHost();
-
-function apiUrl(path: string): string {
-  return configuredBase ? `${configuredBase}${path}` : path;
-}
 
 class StaticHostFallbackSignal extends Error {
   constructor() {
@@ -54,7 +48,7 @@ class StaticHostFallbackSignal extends Error {
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(apiUrl(path), {
+    response = await fetch(path, {
       ...init,
       headers: {
         Accept: 'application/json',
@@ -63,23 +57,15 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
       },
     });
   } catch {
-    if (!configuredBase) {
-      useBrowserStore = true;
-      throw new StaticHostFallbackSignal();
-    }
-    throw new ApiError(
-      'Unable to connect to the server. Please try again.',
-      503,
-    );
+    useBrowserStore = true;
+    throw new StaticHostFallbackSignal();
   }
 
   const contentType = response.headers.get('content-type') ?? '';
   const isJson = contentType.includes('application/json');
 
-  // On static hosts (such as GitHub Pages or custom-domain static builds),
-  // /api/* returns HTML or 404/405 without JSON. Switch cleanly to browser storage.
+  // On static hosts without a local Express server, switch cleanly to browser storage.
   if (
-    !configuredBase &&
     !isJson &&
     (response.status === 404 ||
       response.status === 405 ||
@@ -117,10 +103,36 @@ function runLocal<T>(fn: () => T): T {
   }
 }
 
+async function runDirectSupabase<T>(
+  supabaseFn: (client: BrowserSupabaseClient) => Promise<T>,
+  fallbackFn: () => T,
+): Promise<T> {
+  if (!directSupabase) {
+    return runLocal(fallbackFn);
+  }
+  try {
+    return await supabaseFn(directSupabase);
+  } catch (err) {
+    if (err instanceof BrowserSupabaseError) {
+      if (err.tableMissing) {
+        return runLocal(fallbackFn);
+      }
+      throw new ApiError(err.message, err.status, err.fieldErrors);
+    }
+    throw err;
+  }
+}
+
 export async function fetchItems(search?: string): Promise<{
   items: ItemReport[];
   metrics: ReportMetrics;
 }> {
+  if (directSupabase) {
+    return runDirectSupabase(
+      (client) => client.list(search),
+      () => localStore.list(search),
+    );
+  }
   if (useBrowserStore) {
     return runLocal(() => localStore.list(search));
   }
@@ -140,6 +152,12 @@ export async function fetchItems(search?: string): Promise<{
 export async function createItem(
   input: CreateReportInput,
 ): Promise<{ item: ItemReport }> {
+  if (directSupabase) {
+    return runDirectSupabase(
+      (client) => client.create(input),
+      () => localStore.create(input),
+    );
+  }
   if (useBrowserStore) {
     return runLocal(() => localStore.create(input));
   }
@@ -160,6 +178,12 @@ export async function updateItem(
   id: string,
   patch: UpdateReportInput,
 ): Promise<{ item: ItemReport }> {
+  if (directSupabase) {
+    return runDirectSupabase(
+      (client) => client.update(id, patch),
+      () => localStore.update(id, patch),
+    );
+  }
   if (useBrowserStore) {
     return runLocal(() => localStore.update(id, patch));
   }
@@ -179,6 +203,12 @@ export async function updateItem(
 export async function markItemReturned(
   id: string,
 ): Promise<{ item: ItemReport }> {
+  if (directSupabase) {
+    return runDirectSupabase(
+      (client) => client.markReturned(id),
+      () => localStore.markReturned(id),
+    );
+  }
   if (useBrowserStore) {
     return runLocal(() => localStore.markReturned(id));
   }
@@ -195,6 +225,12 @@ export async function markItemReturned(
 }
 
 export async function deleteItem(id: string): Promise<{ deletedId: string }> {
+  if (directSupabase) {
+    return runDirectSupabase(
+      (client) => client.remove(id),
+      () => localStore.remove(id),
+    );
+  }
   if (useBrowserStore) {
     return runLocal(() => localStore.remove(id));
   }

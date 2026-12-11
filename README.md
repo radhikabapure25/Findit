@@ -298,18 +298,21 @@ Covers report validation rules, search/filter/metric calculations, SSRF URL bloc
 
 ## Deployment
 
-### Option 1: GitHub Pages (Static Frontend — One-Click Workflow)
+### Option 1: GitHub Pages + Supabase (Recommended — No Backend Server Needed)
 
-FindIt includes a ready-to-use GitHub Actions workflow at `.github/workflows/deploy-pages.yml` and relative asset paths (`base: './'`) so it deploys cleanly to `https://<username>.github.io/<repo-name>/`:
+Because Supabase already provides an auto-generated HTTPS REST API over PostgreSQL (PostgREST) plus Database Webhooks, you do **not** need to host an Express/Node backend server at all:
 
-1. Push the repository to the `main` branch on **GitHub**.
-2. In your GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. The workflow automatically runs `npm run build` and deploys `dist/` (including `.nojekyll` and `404.html`).
-4. **Data mode on GitHub Pages**:
-   - **Standalone (default)**: With no extra setup, FindIt automatically stores reports in browser `localStorage` so creating, editing, searching, returning, and deleting items work out of the box.
-   - **Connected to Supabase via Express API (optional)**: Deploy the Express server (e.g., Render or Railway) and add a GitHub Actions Repository Variable named `VITE_API_BASE_URL` pointing to your backend URL.
+1. Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase project's **SQL Editor** (creates `public.items`, column validation constraints, and Row Level Security policies).
+2. Push this repository to the `main` branch on **GitHub**.
+3. In your GitHub repository, open **Settings → Secrets and variables → Actions → Variables** and add:
+   - `VITE_SUPABASE_URL` = `https://yqrhumxjrjbypwhlwugm.supabase.co` (your Supabase Project URL)
+   - `VITE_SUPABASE_ANON_KEY` = your Supabase **public anon / publishable key** (*never* use the `service_role` secret key)
+4. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+5. Every push to `main` automatically deploys `dist/` to GitHub Pages, talking directly to Supabase PostgreSQL over HTTPS. For webhooks without a backend server, enable **Database → Webhooks** right inside the Supabase dashboard.
 
-### Option 2: Full-Stack Node.js + Supabase Hosting
+> **Zero-database standalone mode:** If you deploy to GitHub Pages *without* setting `VITE_SUPABASE_ANON_KEY`, FindIt automatically persists reports in browser `localStorage` so every feature works with zero external setup.
+
+### Option 2: Full-Stack Node.js + Supabase Hosting (Optional Express API)
 
 1. Push the repository to **GitHub** (`.env*` and `.data/` are excluded via `.gitignore`).
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase project's SQL Editor.
